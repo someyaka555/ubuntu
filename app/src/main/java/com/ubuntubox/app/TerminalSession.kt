@@ -1,14 +1,18 @@
 package com.ubuntubox.app
 
+import android.content.Context
+
 class TerminalSession(
-    private val filesDir: String,
+    private val ctx: Context,
     private val onOutput: (String) -> Unit
 ) {
     private var fd: Int = -1
     private var reader: Thread? = null
 
     fun start() {
-        fd = createPty(ProotLauncher.cmd(filesDir), filesDir)
+        fd = createPty(ProotLauncher.cmd(ctx), ctx.filesDir.absolutePath)
+        if (fd < 0) throw RuntimeException("Gagal membuat PTY")
+        
         reader = Thread {
             val buf = ByteArray(8192)
             while (fd > 0) {

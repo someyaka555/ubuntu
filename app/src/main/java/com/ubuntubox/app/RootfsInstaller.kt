@@ -11,33 +11,24 @@ import java.io.FileOutputStream
 object RootfsInstaller {
     fun installIfNeeded(ctx: Context, onProgress: (String) -> Unit) {
         val root = File(ctx.filesDir, "ubuntu")
-        val prootFile = File(ctx.filesDir, "proot")
         val installedFlag = File(root, ".installed")
 
-        if (installedFlag.exists() && prootFile.exists() && prootFile.length() > 0L) {
+        if (installedFlag.exists()) {
             onProgress("✅ Ubuntu sudah terinstall. Menyiapkan terminal...")
             onProgress("__START_UBUNTU__")
             return
         }
 
         try {
-            onProgress("📦 [1/2] Mengekstrak proot...")
-            ctx.assets.open("proot").use { input ->
-                prootFile.outputStream().use { input.copyTo(it) }
-            }
-            prootFile.setExecutable(true, false)
-            Runtime.getRuntime().exec("chmod 755 ${prootFile.absolutePath}").waitFor()
-            onProgress("✔️ Proot siap.")
+            // Proot tidak perlu diekstrak manual karena sudah jadi libproot.so
             
-            onProgress("📦 [2/2] Mengekstrak Ubuntu Rootfs...")
+            onProgress("📦 Mengekstrak Ubuntu Rootfs...")
             onProgress("(Proses ini memakan waktu 1-3 menit, harap tunggu)")
             root.mkdirs()
             installedFlag.delete() 
 
-            // BACA DARI FILE .ubx
             val cacheTar = File(ctx.cacheDir, "ubuntu-rootfs.tar.gz")
             if (!cacheTar.exists() || cacheTar.length() == 0L) {
-                // Ekstrak .ubx dari assets ke cache
                 ctx.assets.open("rootfs/rootfs-arm64.ubx").use { input ->
                     cacheTar.outputStream().use { input.copyTo(it) }
                 }
@@ -62,8 +53,8 @@ object RootfsInstaller {
                                 }
                             }
                             fileCount++
-                            if (fileCount % 100 == 0) {
-                                onProgress("   ... mengekstrak ${entry.name}")
+                            if (fileCount % 500 == 0) { // Kurangi spam log
+                                onProgress("   ... ${entry.name}")
                             }
                             entry = tarStream.nextEntry
                         }
@@ -83,8 +74,8 @@ object RootfsInstaller {
             
         } catch (e: Exception) {
             e.printStackTrace()
-            Log.e("UbuntuBox", "Ekstrak gagal", e) // Muncul di Logcat
-            onProgress("\r\n❌ GAGAL MENGEKSTRAK: ${e.message}\r\n")
+            Log.e("UbuntuBox", "Ekstrak gagal", e)
+            onProgress("\r\n❌ GAGAL: ${e.message}\r\n")
             root.deleteRecursively()
         }
     }

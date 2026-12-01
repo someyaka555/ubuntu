@@ -1,5 +1,4 @@
-package com.ubuntubox.app
-
+// ... (bagian import tetap sama)
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -74,7 +73,8 @@ class MainActivity : AppCompatActivity() {
     fun onUbuntuReady() = runOnUiThread { newTab() }
 
     fun newTab() {
-        val s = TerminalSession(filesDir.absolutePath) { out ->
+        // Gunakan 'this' sebagai context
+        val s = TerminalSession(this) { out ->
             runOnUiThread {
                 web.evaluateJavascript(
                     "window.writeToTerminal && window.writeToTerminal(${JSONObject.quote(out)})",
