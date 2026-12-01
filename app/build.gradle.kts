@@ -25,7 +25,6 @@ android {
         }
     }
 
-    // --- TAMBAHKAN BAGIAN INI ---
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -33,7 +32,6 @@ android {
     kotlinOptions {
         jvmTarget = "17"
     }
-    // ----------------------------
 
     androidResources { 
         noCompress += listOf("xz", "tar", "gz") 
