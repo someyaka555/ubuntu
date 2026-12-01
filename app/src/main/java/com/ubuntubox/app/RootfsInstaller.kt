@@ -12,9 +12,11 @@ object RootfsInstaller {
     fun installIfNeeded(ctx: Context, onProgress: (String) -> Unit) {
         val root = File(ctx.filesDir, "ubuntu")
         val installedFlag = File(root, ".installed")
+        val prootSymlink = File(ctx.filesDir, "proot_exec")
 
         if (installedFlag.exists()) {
             onProgress("✅ Ubuntu sudah terinstall. Menyiapkan terminal...")
+            setupProotSymlink(ctx, prootSymlink)
             onProgress("__START_UBUNTU__")
             return
         }
@@ -67,6 +69,8 @@ object RootfsInstaller {
             File(etcDir, "resolv.conf").writeText("nameserver 8.8.8.8\nnameserver 1.1.1.1\n")
             installedFlag.createNewFile()
             
+            setupProotSymlink(ctx, prootSymlink)
+            
             onProgress("\r\n✅ Ubuntu berhasil diinstall!")
             onProgress("__START_UBUNTU__")
             
@@ -75,6 +79,27 @@ object RootfsInstaller {
             Log.e("UbuntuBox", "Ekstrak gagal", e)
             onProgress("\r\n❌ GAGAL: ${e.message}\r\n")
             root.deleteRecursively()
+        }
+    }
+
+    // Fungsi membuat symlink dari libproot.so ke filesDir/proot_exec
+    private fun setupProotSymlink(ctx: Context, prootSymlink: File) {
+        try {
+            val nativeLibDir = ctx.applicationInfo.nativeLibraryDir
+            val libprootPath = "$nativeLibDir/libproot.so"
+            
+            // Hapus symlink lama jika ada
+            if (prootSymlink.exists()) prootSymlink.delete()
+            
+            // Buat symlink menggunakan perintah 'ln -s'
+            val cmd = "ln -s $libprootPath ${prootSymlink.absolutePath}"
+            val process = Runtime.getRuntime().exec(arrayOf("sh", "-c", cmd))
+            process.waitFor()
+            
+            // Beri izin eksekusi
+            prootSymlink.setExecutable(true, false)
+        } catch (e: Exception) {
+            e.printStackTrace()
         }
     }
 }
