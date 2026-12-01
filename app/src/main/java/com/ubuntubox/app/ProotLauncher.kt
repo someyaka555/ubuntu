@@ -4,8 +4,8 @@ import android.content.Context
 
 object ProotLauncher {
     fun cmd(ctx: Context): String {
-        // Gunakan symlink yang sudah kita buat di filesDir
-        val proot = "${ctx.filesDir.absolutePath}/proot_exec"
+        // Proot sekarang berada di codeCacheDir, tempat yang diizinkan Android untuk eksekusi
+        val proot = "${ctx.codeCacheDir.absolutePath}/proot"
         val root = "${ctx.filesDir.absolutePath}/ubuntu"
         
         return "export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin && " +

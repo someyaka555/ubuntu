@@ -12,11 +12,10 @@ object RootfsInstaller {
     fun installIfNeeded(ctx: Context, onProgress: (String) -> Unit) {
         val root = File(ctx.filesDir, "ubuntu")
         val installedFlag = File(root, ".installed")
-        val prootSymlink = File(ctx.filesDir, "proot_exec")
 
         if (installedFlag.exists()) {
             onProgress("✅ Ubuntu sudah terinstall. Menyiapkan terminal...")
-            setupProotSymlink(ctx, prootSymlink)
+            extractProotToCache(ctx, onProgress) // Tetap pastikan proot ada di cache
             onProgress("__START_UBUNTU__")
             return
         }
@@ -69,7 +68,7 @@ object RootfsInstaller {
             File(etcDir, "resolv.conf").writeText("nameserver 8.8.8.8\nnameserver 1.1.1.1\n")
             installedFlag.createNewFile()
             
-            setupProotSymlink(ctx, prootSymlink)
+            extractProotToCache(ctx, onProgress)
             
             onProgress("\r\n✅ Ubuntu berhasil diinstall!")
             onProgress("__START_UBUNTU__")
@@ -82,24 +81,30 @@ object RootfsInstaller {
         }
     }
 
-    // Fungsi membuat symlink dari libproot.so ke filesDir/proot_exec
-    private fun setupProotSymlink(ctx: Context, prootSymlink: File) {
-        try {
-            val nativeLibDir = ctx.applicationInfo.nativeLibraryDir
-            val libprootPath = "$nativeLibDir/libproot.so"
-            
-            // Hapus symlink lama jika ada
-            if (prootSymlink.exists()) prootSymlink.delete()
-            
-            // Buat symlink menggunakan perintah 'ln -s'
-            val cmd = "ln -s $libprootPath ${prootSymlink.absolutePath}"
-            val process = Runtime.getRuntime().exec(arrayOf("sh", "-c", cmd))
-            process.waitFor()
-            
-            // Beri izin eksekusi
-            prootSymlink.setExecutable(true, false)
-        } catch (e: Exception) {
-            e.printStackTrace()
+    // EKSTRAK PROOT KE codeCacheDir (DIJAMIN BISA DIEKSEKUSI)
+    private fun extractProotToCache(ctx: Context, onProgress: (String) -> Unit) {
+        val prootExec = File(ctx.codeCacheDir, "proot")
+        if (prootExec.exists() && prootExec.length() > 0L) {
+            prootExec.setExecutable(true, false)
+            return
+        }
+        
+        onProgress("📦 Menyiapkan binary proot...")
+        val nativeLibDir = ctx.applicationInfo.nativeLibraryDir
+        val libproot = File(nativeLibDir, "libproot.so")
+        
+        if (libproot.exists()) {
+            libproot.inputStream().use { input ->
+                prootExec.outputStream().use { output ->
+                    input.copyTo(output)
+                }
+            }
+            prootExec.setExecutable(true, false)
+            try {
+                Runtime.getRuntime().exec("chmod 755 ${prootExec.absolutePath}").waitFor()
+            } catch (e: Exception) { e.printStackTrace() }
+        } else {
+            onProgress("❌ libproot.so tidak ditemukan di nativeLibraryDir!")
         }
     }
 }
