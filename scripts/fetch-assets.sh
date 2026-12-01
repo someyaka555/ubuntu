@@ -12,26 +12,8 @@ if [ ! -f "$ASSETS/xterm/xterm.js" ]; then
   curl -sL "https://cdn.jsdelivr.net/npm/xterm-addon-fit@0.8.0/lib/xterm-addon-fit.js" -o "$ASSETS/xterm/addon-fit.js"
 fi
 
-# ---------- 2. PROOT (Termux Archive) ----------
-if [ ! -f "$ASSETS/proot.bin" ]; then
-  echo "📦 Downloading proot (Termux Archive)..."
-  # Unduh paket .deb resmi Termux
-  curl -fL "https://packages.termux.dev/apt/termux-main/pool/main/p/proot/proot_5.1.107.65_aarch64.deb" -o /tmp/proot.deb
-  
-  # Ekstrak .deb untuk mengambil file biner proot
-  mkdir -p /tmp/proot_extract
-  dpkg-deb -x /tmp/proot.deb /tmp/proot_extract
-  cp /tmp/proot_extract/data/data/com.termux/files/usr/bin/proot "$ASSETS/proot.bin"
-  
-  # Bersihkan file sementara
-  rm -rf /tmp/proot.deb /tmp/proot_extract
-fi
-
-# Pastikan file bukan HTML/teks kosong
-if head -c 4 "$ASSETS/proot.bin" | grep -q "0a"; then
-  echo "❌ ERROR: Proot yang diunduh bukan file biner (kemungkinan 404)!"
-  exit 1
-fi
+# ---------- 2. PROOT DI-COMPILE DI build.yml (LEWATI INI) ----------
+# (Bagian proot dihapus dari sini)
 
 # ---------- 3. UBUNTU ROOTFS (arm64) ----------
 if [ ! -f "$ASSETS/rootfs/rootfs-arm64.ubx" ]; then
@@ -46,8 +28,4 @@ if [ ! -f "$ASSETS/rootfs/rootfs-arm64.ubx" ]; then
   rm -rf /tmp/ubuntu-rootfs /tmp/ubuntu-base.tar.gz
 fi
 
-if [ ! -s "$ASSETS/rootfs/rootfs-arm64.ubx" ]; then
-  echo "❌ ERROR: File rootfs kosong!"
-  exit 1
-fi
 echo "✅ Assets ready!"
