@@ -29,68 +29,60 @@ jobs:
         with:
           packages: ''
 
+      # ---------- COMPILE PROOT SENDIRI MENGGUNAKAN NDK ----------
+      - name: Compile Proot
+        run: |
+          echo "⬇️ Cloning source proot..."
+          git clone --depth 1 https://github.com/proot-me/proot.git
+          cd proot/src
+          
+          echo "🔨 Compiling proot for arm64..."
+          export NDK_PATH=$ANDROID_HOME/ndk/25.1.8937393
+          export CROSS_COMPILE=$NDK_PATH/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android26-
+          make CC=${CROSS_COMPILE}clang LD=${CROSS_COMPILE}ld -j4
+          
+          echo "📦 Moving to assets..."
+          mkdir -p ../../app/src/main/assets
+          cp proot ../../app/src/main/assets/proot.bin
+          chmod +x ../../app/src/main/assets/proot.bin
+        working-directory: ./
+
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v3
         with:
           cache-read-only: false
 
-      # ---------- AUTO GENERATE GRADLE WRAPPER (KUNCI VERSI 8.7) ----------
       - name: Setup Gradle Wrapper
         run: |
-          # Paksa menggunakan Gradle 8.7 yang stabil
           gradle wrapper --gradle-version 8.7
           chmod +x gradlew
           ./gradlew --version
 
-      # ---------- FETCH ASSETS (xterm, proot, rootfs) ----------
       - name: Fetch assets
         run: |
           chmod +x scripts/fetch-assets.sh
           ./scripts/fetch-assets.sh
 
-      # ---------- AUTO BUG CHECK ----------
       - name: Lint (auto bug check)
         run: ./gradlew lintDebug --stacktrace || echo "LINT_WARN"
 
       - name: Compile check
         run: ./gradlew compileDebugKotlin --stacktrace
 
-      # ---------- AUTO HAPUS FILE BUG ----------
       - name: Auto delete bug files
         if: always()
         run: |
-          echo "🧹 Auto cleaning bug/temp files..."
           find . -name "*.tmp" -delete
           find . -name "*.log" -not -path "./.git/*" -delete
-          find . -name "hs_err_pid*" -delete
-          find . -name "*.hprof" -delete
-          find . -name "lint-results*.xml" -delete
-          find . -name "lint-results*.html" -delete
           rm -rf app/build/tmp || true
           rm -rf app/build/intermediates/lint* || true
-          rm -rf .gradle/daemon || true
-          echo "✅ Bug/temp files deleted"
 
-      # ---------- BUILD APK RINGAN ----------
       - name: Build Debug APK
         run: ./gradlew assembleDebug -x lint -x test --no-daemon --build-cache --stacktrace
 
-      # ---------- HAPUS CACHE LAINNYA ----------
-      - name: Clean unused build cache
-        if: always()
-        run: |
-          echo "🧹 Cleaning build cache..."
-          rm -rf ~/.gradle/caches/transforms-* || true
-          rm -rf app/build/intermediates/incremental || true
-          rm -rf app/build/generated || true
-          du -sh app/build/outputs/apk/debug/ 2>/dev/null || true
-          echo "✅ Cache cleaned"
-
-      # ---------- UPLOAD APK ----------
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: ubuntubox-debug
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-          retention-days: 7
