@@ -34,14 +34,11 @@ jobs:
         with:
           cache-read-only: false
 
-      # ---------- AUTO GENERATE GRADLE WRAPPER ----------
-      - name: Setup Gradle Wrapper (auto if missing)
+      # ---------- AUTO GENERATE GRADLE WRAPPER (KUNCI VERSI 8.7) ----------
+      - name: Setup Gradle Wrapper
         run: |
-          if [ ! -f gradlew ]; then
-            echo "⚙️ gradlew tidak ada, generate otomatis..."
-            # UBAH KE 8.7 DI SINI
-            gradle wrapper --gradle-version 8.7
-          fi
+          # Paksa menggunakan Gradle 8.7 yang stabil
+          gradle wrapper --gradle-version 8.7
           chmod +x gradlew
           ./gradlew --version
 
