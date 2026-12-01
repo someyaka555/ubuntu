@@ -4,7 +4,6 @@ import android.content.Context
 
 object ProotLauncher {
     fun cmd(ctx: Context): String {
-        // Proot sekarang berada di codeCacheDir, tempat yang diizinkan Android untuk eksekusi
         val proot = "${ctx.codeCacheDir.absolutePath}/proot"
         val root = "${ctx.filesDir.absolutePath}/ubuntu"
         

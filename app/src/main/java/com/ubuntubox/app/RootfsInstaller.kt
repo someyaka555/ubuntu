@@ -13,9 +13,11 @@ object RootfsInstaller {
         val root = File(ctx.filesDir, "ubuntu")
         val installedFlag = File(root, ".installed")
 
+        // Selalu pastikan proot ada di codeCacheDir sebelum jalan
+        extractProotToCache(ctx, onProgress)
+
         if (installedFlag.exists()) {
             onProgress("✅ Ubuntu sudah terinstall. Menyiapkan terminal...")
-            extractProotToCache(ctx, onProgress) // Tetap pastikan proot ada di cache
             onProgress("__START_UBUNTU__")
             return
         }
@@ -68,8 +70,6 @@ object RootfsInstaller {
             File(etcDir, "resolv.conf").writeText("nameserver 8.8.8.8\nnameserver 1.1.1.1\n")
             installedFlag.createNewFile()
             
-            extractProotToCache(ctx, onProgress)
-            
             onProgress("\r\n✅ Ubuntu berhasil diinstall!")
             onProgress("__START_UBUNTU__")
             
@@ -81,7 +81,6 @@ object RootfsInstaller {
         }
     }
 
-    // EKSTRAK PROOT KE codeCacheDir (DIJAMIN BISA DIEKSEKUSI)
     private fun extractProotToCache(ctx: Context, onProgress: (String) -> Unit) {
         val prootExec = File(ctx.codeCacheDir, "proot")
         if (prootExec.exists() && prootExec.length() > 0L) {
@@ -90,11 +89,8 @@ object RootfsInstaller {
         }
         
         onProgress("📦 Menyiapkan binary proot...")
-        val nativeLibDir = ctx.applicationInfo.nativeLibraryDir
-        val libproot = File(nativeLibDir, "libproot.so")
-        
-        if (libproot.exists()) {
-            libproot.inputStream().use { input ->
+        try {
+            ctx.assets.open("proot.bin").use { input ->
                 prootExec.outputStream().use { output ->
                     input.copyTo(output)
                 }
@@ -103,8 +99,8 @@ object RootfsInstaller {
             try {
                 Runtime.getRuntime().exec("chmod 755 ${prootExec.absolutePath}").waitFor()
             } catch (e: Exception) { e.printStackTrace() }
-        } else {
-            onProgress("❌ libproot.so tidak ditemukan di nativeLibraryDir!")
+        } catch (e: Exception) {
+            onProgress("❌ Gagal ekstrak proot: ${e.message}")
         }
     }
 }
