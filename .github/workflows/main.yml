@@ -29,6 +29,26 @@ jobs:
         with:
           packages: ''
 
+      # ---------- COMPILE PROOT DENGAN BYPASS TALLOC ----------
+      - name: Compile Proot
+        run: |
+          echo "⬇️ Cloning source proot..."
+          git clone --depth 1 https://github.com/proot-me/proot.git
+          cd proot/src
+          
+          echo "🔨 Compiling proot for arm64..."
+          export NDK_PATH=$ANDROID_HOME/ndk/25.1.8937393
+          export CROSS_COMPILE=$NDK_PATH/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android26-
+          
+          # Gunakan NO_TALLOC agar tidak error
+          make CC=${CROSS_COMPILE}clang CFLAGS="-DNO_TALLOC -static" -j4
+          
+          echo "📦 Moving to assets..."
+          mkdir -p ../../app/src/main/assets
+          cp proot ../../app/src/main/assets/proot.bin
+          chmod +x ../../app/src/main/assets/proot.bin
+        working-directory: ./
+
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v3
         with:
