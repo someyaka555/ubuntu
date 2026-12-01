@@ -12,11 +12,19 @@ if [ ! -f "$ASSETS/xterm/xterm.js" ]; then
   curl -sL "https://cdn.jsdelivr.net/npm/xterm-addon-fit@0.8.0/lib/xterm-addon-fit.js" -o "$ASSETS/xterm/addon-fit.js"
 fi
 
-# ---------- 2. PROOT (Termux proot-distro) ----------
+# ---------- 2. PROOT (Termux Archive) ----------
 if [ ! -f "$ASSETS/proot.bin" ]; then
-  echo "📦 Downloading proot (Termux)..."
-  curl -fL "https://github.com/termux/proot-distro/raw/master/distro-plugins/proot.bin" \
-    -o "$ASSETS/proot.bin"
+  echo "📦 Downloading proot (Termux Archive)..."
+  # Unduh paket .deb resmi Termux
+  curl -fL "https://packages.termux.dev/apt/termux-main/pool/main/p/proot/proot_5.1.107.65_aarch64.deb" -o /tmp/proot.deb
+  
+  # Ekstrak .deb untuk mengambil file biner proot
+  mkdir -p /tmp/proot_extract
+  dpkg-deb -x /tmp/proot.deb /tmp/proot_extract
+  cp /tmp/proot_extract/data/data/com.termux/files/usr/bin/proot "$ASSETS/proot.bin"
+  
+  # Bersihkan file sementara
+  rm -rf /tmp/proot.deb /tmp/proot_extract
 fi
 
 # Pastikan file bukan HTML/teks kosong
