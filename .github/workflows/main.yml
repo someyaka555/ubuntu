@@ -32,6 +32,9 @@ jobs:
       # ---------- COMPILE PROOT SENDIRI MENGGUNAKAN NDK ----------
       - name: Compile Proot
         run: |
+          echo "📦 Installing dependencies..."
+          sudo apt-get update && sudo apt-get install -y talloc libtalloc-dev pkg-config
+          
           echo "⬇️ Cloning source proot..."
           git clone --depth 1 https://github.com/proot-me/proot.git
           cd proot/src
@@ -39,7 +42,9 @@ jobs:
           echo "🔨 Compiling proot for arm64..."
           export NDK_PATH=$ANDROID_HOME/ndk/25.1.8937393
           export CROSS_COMPILE=$NDK_PATH/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android26-
-          make CC=${CROSS_COMPILE}clang LD=${CROSS_COMPILE}ld -j4
+          
+          # Compile dengan path eksplisit
+          make CC=${CROSS_COMPILE}clang -j4
           
           echo "📦 Moving to assets..."
           mkdir -p ../../app/src/main/assets
