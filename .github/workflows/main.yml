@@ -6,9 +6,6 @@ on:
   pull_request:
   workflow_dispatch:
 
-env:
-  GRADLE_OPTS: "-Dorg.gradle.daemon=false -Dorg.gradle.parallel=true"
-
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -29,19 +26,19 @@ jobs:
         with:
           packages: ''
 
-      # ---------- COMPILE PROOT DENGAN BYPASS TALLOC ----------
+      # ---------- COMPILE PROOT DARI SOURCE TERMUX ----------
       - name: Compile Proot
         run: |
-          echo "⬇️ Cloning source proot..."
-          git clone --depth 1 https://github.com/proot-me/proot.git
+          echo "⬇️ Cloning source proot (Termux fork)..."
+          git clone --depth 1 https://github.com/termux/proot.git
           cd proot/src
           
           echo "🔨 Compiling proot for arm64..."
           export NDK_PATH=$ANDROID_HOME/ndk/25.1.8937393
           export CROSS_COMPILE=$NDK_PATH/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android26-
           
-          # Gunakan NO_TALLOC agar tidak error
-          make CC=${CROSS_COMPILE}clang CFLAGS="-DNO_TALLOC -static" -j4
+          # Compile tanpa talloc dan buat static
+          make CC=${CROSS_COMPILE}clang CFLAGS="-static" LDFLAGS="-static" -j4
           
           echo "📦 Moving to assets..."
           mkdir -p ../../app/src/main/assets
