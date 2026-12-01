@@ -61,6 +61,7 @@ android {
 dependencies {
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("androidx.webkit:webkit:1.11.0")
+    implementation("androidx.core:core-ktx:1.13.1")
     
     // Library untuk ekstrak tar.gz secara aman
     implementation("org.apache.commons:commons-compress:1.26.2")
