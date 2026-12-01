@@ -1,6 +1,7 @@
 package com.ubuntubox.app
 
 import android.content.Context
+import android.util.Log
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream
 import org.apache.commons.compress.compressors.gzip.GzipCompressorInputStream
 import java.io.BufferedInputStream
@@ -33,10 +34,11 @@ object RootfsInstaller {
             root.mkdirs()
             installedFlag.delete() 
 
-            // TRIK: Ekstrak dulu ke cacheDir agar aman dari batasan file assets Android
+            // BACA DARI FILE .ubx
             val cacheTar = File(ctx.cacheDir, "ubuntu-rootfs.tar.gz")
             if (!cacheTar.exists() || cacheTar.length() == 0L) {
-                ctx.assets.open("rootfs/rootfs-arm64.tar.gz").use { input ->
+                // Ekstrak .ubx dari assets ke cache
+                ctx.assets.open("rootfs/rootfs-arm64.ubx").use { input ->
                     cacheTar.outputStream().use { input.copyTo(it) }
                 }
             }
@@ -69,7 +71,6 @@ object RootfsInstaller {
                 }
             }
 
-            // Hapus file tar di cache setelah selesai agar tidak memakan memori
             cacheTar.delete()
 
             val etcDir = File(root, "etc")
@@ -82,6 +83,7 @@ object RootfsInstaller {
             
         } catch (e: Exception) {
             e.printStackTrace()
+            Log.e("UbuntuBox", "Ekstrak gagal", e) // Muncul di Logcat
             onProgress("\r\n❌ GAGAL MENGEKSTRAK: ${e.message}\r\n")
             root.deleteRecursively()
         }
