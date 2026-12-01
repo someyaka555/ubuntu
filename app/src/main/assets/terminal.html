@@ -1,1 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>UbuntuBox Terminal</title>
+<style>
+  html, body { margin:0; padding:0; height:100%; background:#1e1e1e; overflow:hidden; }
+  #status { position:fixed; top:0; left:0; right:0; height:22px; line-height:22px;
+            background:#0d0d0d; color:#9cdcfe; font:12px monospace; padding-left:8px;
+            z-index:10; }
+  #terminal { position:absolute; top:22px; left:0; right:0; bottom:0; padding:4px; }
+  .xterm { height:100%; }
+</style>
+<!-- xterm.js offline (di-bundle) -->
+<link rel="stylesheet" href="xterm/xterm.css">
+</head>
+<body>
+<div id="status">UbuntuBox — initializing...</div>
+<div id="terminal"></div>
 
+<script src="xterm/xterm.js"></script>
+<script src="xterm/addon-fit.js"></script>
+<script>
+  const term = new Terminal({
+    cursorBlink: true,
+    fontSize: 13,
+    fontFamily: 'monospace',
+    theme: { background: '#1e1e1e', foreground: '#d4d4d4' },
+    scrollback: 5000
+  });
+  const fitAddon = new FitAddon.FitAddon();
+  term.loadAddon(fitAddon);
+  term.open(document.getElementById('terminal'));
+  fitAddon.fit();
+  window.addEventListener('resize', () => fitAddon.fit());
+
+  // Bridge ke Android: kirim input user
+  term.onData(data => {
+    if (window.AndroidBridge && window.AndroidBridge.sendInput) {
+      window.AndroidBridge.sendInput(data);
+    }
+  });
+
+  // Dipanggil dari Kotlin: tampilkan output PTY
+  window.writeToTerminal = function(text) {
+    term.write(text);
+  };
+
+  // Dipanggil dari Kotlin: update status bar
+  window.setStatus = function(text) {
+    document.getElementById('status').textContent = text;
+    if (text.indexOf('ready') !== -1) {
+      document.getElementById('status').style.color = '#4ec9b0';
+      if (window.AndroidBridge && window.AndroidBridge.onReady) {
+        window.AndroidBridge.onReady();
+      }
+    }
+  };
+
+  // Kirim ukuran terminal ke Kotlin (untuk resize PTY)
+  window.getTerminalSize = function() {
+    return JSON.stringify({ cols: term.cols, rows: term.rows });
+  };
+</script>
+</body>
+</html>
