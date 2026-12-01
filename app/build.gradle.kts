@@ -14,12 +14,30 @@ android {
         versionCode = 1
         versionName = "1.0.0"
 
-        ndk { abiFilters += listOf("arm64-v8a") }
+        ndk { 
+            abiFilters += listOf("arm64-v8a") 
+        }
 
-        externalNativeBuild { cmake { cppFlags += "-O2 -s" } }
+        externalNativeBuild { 
+            cmake { 
+                cppFlags += "-O2 -s" 
+            } 
+        }
     }
 
-    androidResources { noCompress += listOf("xz", "tar", "gz") }
+    // --- TAMBAHKAN BAGIAN INI ---
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+    // ----------------------------
+
+    androidResources { 
+        noCompress += listOf("xz", "tar", "gz") 
+    }
 
     buildTypes {
         release {
@@ -30,17 +48,15 @@ android {
                 "proguard-rules.pro"
             )
         }
-        debug { isMinifyEnabled = false }
+        debug { 
+            isMinifyEnabled = false 
+        }
     }
 
-    externalNativeBuild { cmake { path = file("src/main/cpp/CMakeLists.txt") } }
-
-    packaging {
-        resources.excludes += setOf(
-            "META-INF/*.kotlin_module",
-            "META-INF/*.version",
-            "DebugProbesKt.bin"
-        )
+    externalNativeBuild { 
+        cmake { 
+            path = file("src/main/cpp/CMakeLists.txt") 
+        } 
     }
 }
 
