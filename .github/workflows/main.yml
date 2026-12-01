@@ -33,7 +33,7 @@ jobs:
       - name: Compile Proot
         run: |
           echo "📦 Installing dependencies..."
-          sudo apt-get update && sudo apt-get install -y talloc libtalloc-dev pkg-config
+          sudo apt-get update && sudo apt-get install -y libtalloc2 libtalloc-dev pkg-config
           
           echo "⬇️ Cloning source proot..."
           git clone --depth 1 https://github.com/proot-me/proot.git
