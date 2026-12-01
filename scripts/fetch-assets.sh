@@ -16,7 +16,7 @@ if [ ! -f "$ASSETS/xterm/xterm.js" ]; then
     -o "$ASSETS/xterm/addon-fit.js"
 fi
 
-# ---------- 2. PROOT (arm64 Android - Versi UserLAnd) ----------
+# ---------- 2. PROOT (arm64 Android - UserLAnd) ----------
 if [ ! -f "$ASSETS/proot" ]; then
   echo "📦 Downloading proot..."
   curl -sL "https://github.com/CypherpunkArmory/UserLAnd-Assets-Support/raw/master/proot/arm64-v8a/proot" \
@@ -24,19 +24,17 @@ if [ ! -f "$ASSETS/proot" ]; then
   chmod +x "$ASSETS/proot"
 fi
 
-# ---------- 3. UBUNTU ROOTFS (arm64) ----------
-if [ ! -f "$ASSETS/rootfs/rootfs-arm64.tar.xz" ]; then
+# ---------- 3. UBUNTU ROOTFS (arm64) - Pakai .tar.gz ----------
+if [ ! -f "$ASSETS/rootfs/rootfs-arm64.tar.gz" ]; then
   echo "📦 Downloading Ubuntu base arm64..."
   UBUNTU_VER="22.04.4"
   curl -sL "https://cdimage.ubuntu.com/ubuntu-base/releases/22.04/release/ubuntu-base-${UBUNTU_VER}-base-arm64.tar.gz" \
     -o /tmp/ubuntu-base.tar.gz
+    
   mkdir -p /tmp/ubuntu-rootfs
   tar -xzf /tmp/ubuntu-base.tar.gz -C /tmp/ubuntu-rootfs
-
   echo "nameserver 8.8.8.8" > /tmp/ubuntu-rootfs/etc/resolv.conf
-  echo "nameserver 1.1.1.1" >> /tmp/ubuntu-rootfs/etc/resolv.conf
-
-  tar -cJf "$ASSETS/rootfs/rootfs-arm64.tar.xz" -C /tmp/ubuntu-rootfs .
+  tar -czf "$ASSETS/rootfs/rootfs-arm64.tar.gz" -C /tmp/ubuntu-rootfs .
   rm -rf /tmp/ubuntu-rootfs /tmp/ubuntu-base.tar.gz
 fi
 
