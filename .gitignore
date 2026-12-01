@@ -1,5 +1,15 @@
-# Object file
-*.o
-
-# Ada Library Information
-*.ali
+*.iml
+.gradle/
+/local.properties
+/.idea/
+.DS_Store
+/build
+/app/build
+/captures
+.externalNativeBuild
+.cxx
+*.apk
+*.aab
+*.log
+*.tmp
+*.hprof
