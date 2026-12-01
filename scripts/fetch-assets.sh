@@ -16,10 +16,10 @@ if [ ! -f "$ASSETS/xterm/xterm.js" ]; then
     -o "$ASSETS/xterm/addon-fit.js"
 fi
 
-# ---------- 2. PROOT (arm64 Android) ----------
+# ---------- 2. PROOT (arm64 Android - Versi UserLAnd) ----------
 if [ ! -f "$ASSETS/proot" ]; then
   echo "📦 Downloading proot..."
-  curl -sL "https://github.com/termux/proot/releases/latest/download/proot-arm64" \
+  curl -sL "https://github.com/CypherpunkArmory/UserLAnd-Assets-Support/raw/master/proot/arm64-v8a/proot" \
     -o "$ASSETS/proot"
   chmod +x "$ASSETS/proot"
 fi
