@@ -12,14 +12,21 @@ if [ ! -f "$ASSETS/xterm/xterm.js" ]; then
   curl -sL "https://cdn.jsdelivr.net/npm/xterm-addon-fit@0.8.0/lib/xterm-addon-fit.js" -o "$ASSETS/xterm/addon-fit.js"
 fi
 
-# ---------- 2. PROOT (arm64 Android - Disimpan sebagai proot.bin di assets) ----------
+# ---------- 2. PROOT (Termux Resmi) ----------
+# Menggunakan proot dari repo resmi Termux yang sudah pasti valid
 if [ ! -f "$ASSETS/proot.bin" ]; then
-  echo "📦 Downloading proot..."
-  curl -sL "https://github.com/CypherpunkArmory/UserLAnd-Assets-Support/raw/master/proot/arm64-v8a/proot" \
+  echo "📦 Downloading proot (Termux)..."
+  curl -fL "https://github.com/termux/proot/releases/download/v5.1.107.65/proot-aarch64-static" \
     -o "$ASSETS/proot.bin"
 fi
 
-# ---------- 3. UBUNTU ROOTFS (arm64) -> DISIMPAN SEBAGAI .ubx ----------
+# Pastikan file bukan HTML/teks kosong
+if head -c 4 "$ASSETS/proot.bin" | grep -q "0a"; then
+  echo "❌ ERROR: Proot yang diunduh bukan file biner (kemungkinan 404)!"
+  exit 1
+fi
+
+# ---------- 3. UBUNTU ROOTFS (arm64) ----------
 if [ ! -f "$ASSETS/rootfs/rootfs-arm64.ubx" ]; then
   echo "📦 Downloading Ubuntu base arm64..."
   curl -fL "https://cdimage.ubuntu.com/ubuntu-base/releases/22.04/release/ubuntu-base-22.04.4-base-arm64.tar.gz" -o /tmp/ubuntu-base.tar.gz
@@ -31,3 +38,9 @@ if [ ! -f "$ASSETS/rootfs/rootfs-arm64.ubx" ]; then
   tar -czf "$ASSETS/rootfs/rootfs-arm64.ubx" -C /tmp/ubuntu-rootfs .
   rm -rf /tmp/ubuntu-rootfs /tmp/ubuntu-base.tar.gz
 fi
+
+if [ ! -s "$ASSETS/rootfs/rootfs-arm64.ubx" ]; then
+  echo "❌ ERROR: File rootfs kosong!"
+  exit 1
+fi
+echo "✅ Assets ready!"
