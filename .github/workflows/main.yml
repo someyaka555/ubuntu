@@ -24,7 +24,6 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      # PERBAIKAN: Gunakan v4 dan kosongkan packages
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
         with:
@@ -40,7 +39,8 @@ jobs:
         run: |
           if [ ! -f gradlew ]; then
             echo "⚙️ gradlew tidak ada, generate otomatis..."
-            gradle wrapper --gradle-version 8.5
+            # UBAH KE 8.7 DI SINI
+            gradle wrapper --gradle-version 8.7
           fi
           chmod +x gradlew
           ./gradlew --version
