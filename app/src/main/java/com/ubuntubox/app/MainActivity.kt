@@ -5,7 +5,6 @@ import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import androidx.appcompat.app.AppCompatActivity
 import org.json.JSONObject
-import java.io.File
 
 class MainActivity : AppCompatActivity() {
     private lateinit var web: WebView
@@ -20,9 +19,6 @@ class MainActivity : AppCompatActivity() {
         web.settings.javaScriptEnabled = true
         web.settings.allowFileAccess = true
         web.addJavascriptInterface(Bridge(), "AndroidBridge")
-
-        // --- AUTO CLEAR CACHE SISA EKSTRAK ---
-        File(cacheDir, "rootfs.tar.xz").delete()
 
         RootfsInstaller.installIfNeeded(this) { status ->
             runOnUiThread {
