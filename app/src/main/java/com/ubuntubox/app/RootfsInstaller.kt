@@ -33,8 +33,16 @@ object RootfsInstaller {
             root.mkdirs()
             installedFlag.delete() 
 
+            // TRIK: Ekstrak dulu ke cacheDir agar aman dari batasan file assets Android
+            val cacheTar = File(ctx.cacheDir, "ubuntu-rootfs.tar.gz")
+            if (!cacheTar.exists() || cacheTar.length() == 0L) {
+                ctx.assets.open("rootfs/rootfs-arm64.tar.gz").use { input ->
+                    cacheTar.outputStream().use { input.copyTo(it) }
+                }
+            }
+
             var fileCount = 0
-            ctx.assets.open("rootfs/rootfs-arm64.tar.gz").use { fileStream ->
+            cacheTar.inputStream().use { fileStream ->
                 GzipCompressorInputStream(BufferedInputStream(fileStream)).use { gzStream ->
                     TarArchiveInputStream(gzStream).use { tarStream ->
                         var entry = tarStream.nextEntry
@@ -60,6 +68,9 @@ object RootfsInstaller {
                     }
                 }
             }
+
+            // Hapus file tar di cache setelah selesai agar tidak memakan memori
+            cacheTar.delete()
 
             val etcDir = File(root, "etc")
             if (!etcDir.exists()) etcDir.mkdirs()
