@@ -12,11 +12,10 @@ if [ ! -f "$ASSETS/xterm/xterm.js" ]; then
   curl -sL "https://cdn.jsdelivr.net/npm/xterm-addon-fit@0.8.0/lib/xterm-addon-fit.js" -o "$ASSETS/xterm/addon-fit.js"
 fi
 
-# ---------- 2. PROOT (Termux Resmi) ----------
-# Menggunakan proot dari repo resmi Termux yang sudah pasti valid
+# ---------- 2. PROOT (Termux proot-distro) ----------
 if [ ! -f "$ASSETS/proot.bin" ]; then
   echo "📦 Downloading proot (Termux)..."
-  curl -fL "https://github.com/termux/proot/releases/download/v5.1.107.65/proot-aarch64-static" \
+  curl -fL "https://github.com/termux/proot-distro/raw/master/distro-plugins/proot.bin" \
     -o "$ASSETS/proot.bin"
 fi
 
