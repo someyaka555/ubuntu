@@ -24,7 +24,8 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
 
-    androidResources { noCompress += listOf("xz", "tar", "gz") }
+    // TAMBAHKAN .ubx DI SINI
+    androidResources { noCompress += listOf("xz", "tar", "gz", "ubx") }
 
     buildTypes {
         release {
