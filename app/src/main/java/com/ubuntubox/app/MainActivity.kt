@@ -1,4 +1,5 @@
-// ... (bagian import tetap sama)
+package com.ubuntubox.app
+
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -73,7 +74,6 @@ class MainActivity : AppCompatActivity() {
     fun onUbuntuReady() = runOnUiThread { newTab() }
 
     fun newTab() {
-        // Gunakan 'this' sebagai context
         val s = TerminalSession(this) { out ->
             runOnUiThread {
                 web.evaluateJavascript(

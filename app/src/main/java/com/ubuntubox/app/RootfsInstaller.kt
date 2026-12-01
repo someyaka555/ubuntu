@@ -20,8 +20,6 @@ object RootfsInstaller {
         }
 
         try {
-            // Proot tidak perlu diekstrak manual karena sudah jadi libproot.so
-            
             onProgress("📦 Mengekstrak Ubuntu Rootfs...")
             onProgress("(Proses ini memakan waktu 1-3 menit, harap tunggu)")
             root.mkdirs()
@@ -53,7 +51,7 @@ object RootfsInstaller {
                                 }
                             }
                             fileCount++
-                            if (fileCount % 500 == 0) { // Kurangi spam log
+                            if (fileCount % 500 == 0) {
                                 onProgress("   ... ${entry.name}")
                             }
                             entry = tarStream.nextEntry
