@@ -24,8 +24,11 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
+      # PERBAIKAN: Gunakan v4 dan kosongkan packages
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          packages: ''
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v3
@@ -36,7 +39,7 @@ jobs:
       - name: Setup Gradle Wrapper (auto if missing)
         run: |
           if [ ! -f gradlew ]; then
-            echo "?? gradlew tidak ada, generate otomatis..."
+            echo "⚙️ gradlew tidak ada, generate otomatis..."
             gradle wrapper --gradle-version 8.5
           fi
           chmod +x gradlew
@@ -59,7 +62,7 @@ jobs:
       - name: Auto delete bug files
         if: always()
         run: |
-          echo "? Auto cleaning bug/temp files..."
+          echo "🧹 Auto cleaning bug/temp files..."
           find . -name "*.tmp" -delete
           find . -name "*.log" -not -path "./.git/*" -delete
           find . -name "hs_err_pid*" -delete
@@ -69,7 +72,7 @@ jobs:
           rm -rf app/build/tmp || true
           rm -rf app/build/intermediates/lint* || true
           rm -rf .gradle/daemon || true
-          echo "? Bug/temp files deleted"
+          echo "✅ Bug/temp files deleted"
 
       # ---------- BUILD APK RINGAN ----------
       - name: Build Debug APK
@@ -79,12 +82,12 @@ jobs:
       - name: Clean unused build cache
         if: always()
         run: |
-          echo "? Cleaning build cache..."
+          echo "🧹 Cleaning build cache..."
           rm -rf ~/.gradle/caches/transforms-* || true
           rm -rf app/build/intermediates/incremental || true
           rm -rf app/build/generated || true
           du -sh app/build/outputs/apk/debug/ 2>/dev/null || true
-          echo "? Cache cleaned"
+          echo "✅ Cache cleaned"
 
       # ---------- UPLOAD APK ----------
       - name: Upload APK
