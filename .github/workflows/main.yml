@@ -35,15 +35,16 @@ jobs:
           echo "📦 Installing ARM64 packages..."
           sudo dpkg --add-architecture arm64
           sudo apt-get update
-          # Install cross-compiler dan library talloc untuk arm64
           sudo apt-get install -y gcc-aarch64-linux-gnu g++-aarch64-linux-gnu libtalloc-dev:arm64
           
           echo "⬇️ Cloning source proot..."
           git clone --depth 1 https://github.com/termux/proot.git
           cd proot/src
           
+          echo "🩹 Patching Makefile (Hapus -m32)..."
+          sed -i 's/-m32//g' GNUmakefile
+          
           echo "🔨 Compiling proot for arm64..."
-          # Compile dengan static linking dan link ke talloc arm64
           make CC=aarch64-linux-gnu-gcc LD=aarch64-linux-gnu-ld CFLAGS="-static -I/usr/include" LDFLAGS="-static -L/usr/lib/aarch64-linux-gnu -ltalloc" -j4
           
           echo "📦 Moving to assets..."
