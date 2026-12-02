@@ -29,7 +29,7 @@ jobs:
         with:
           packages: ''
 
-      # ---------- COMPILE PROOT DENGAN GCC (BUKAN NDK) ----------
+      # ---------- COMPILE PROOT DENGAN PATCHING MAKEFILE ----------
       - name: Compile Proot
         run: |
           echo "📦 Installing GCC aarch64..."
@@ -40,7 +40,18 @@ jobs:
           git clone --depth 1 https://github.com/termux/proot.git
           cd proot/src
           
+          echo "🩹 Patching Makefile for cross-compilation..."
+          # 1. Hapus flag -m32
+          sed -i 's/-m32//g' GNUmakefile
+          # 2. Hapus semua referensi talloc di Makefile
+          sed -i 's/-ltalloc//g' GNUmakefile
+          sed -i '/talloc/d' GNUmakefile
+          sed -i '/talloc/d' tracee/tracee.h
+          sed -i '/talloc/d' cli/note.h
+          sed -i '/talloc/d' execve/enter.c
+          
           echo "🔨 Compiling proot for arm64..."
+          # Compile dengan static linking
           make CC=aarch64-linux-gnu-gcc LD=aarch64-linux-gnu-ld CFLAGS="-static" LDFLAGS="-static" -j4
           
           echo "📦 Moving to assets..."
