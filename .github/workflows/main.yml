@@ -6,6 +6,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+env:
+  GRADLE_OPTS: "-Dorg.gradle.daemon=false -Dorg.gradle.parallel=true"
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -26,19 +29,19 @@ jobs:
         with:
           packages: ''
 
-      # ---------- COMPILE PROOT DARI SOURCE TERMUX ----------
+      # ---------- COMPILE PROOT DENGAN GCC (BUKAN NDK) ----------
       - name: Compile Proot
         run: |
-          echo "⬇️ Cloning source proot (Termux fork)..."
+          echo "📦 Installing GCC aarch64..."
+          sudo apt-get update
+          sudo apt-get install -y gcc-aarch64-linux-gnu g++-aarch64-linux-gnu
+          
+          echo "⬇️ Cloning source proot..."
           git clone --depth 1 https://github.com/termux/proot.git
           cd proot/src
           
           echo "🔨 Compiling proot for arm64..."
-          export NDK_PATH=$ANDROID_HOME/ndk/25.1.8937393
-          export CROSS_COMPILE=$NDK_PATH/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android26-
-          
-          # Compile tanpa talloc dan buat static
-          make CC=${CROSS_COMPILE}clang CFLAGS="-static" LDFLAGS="-static" -j4
+          make CC=aarch64-linux-gnu-gcc LD=aarch64-linux-gnu-ld CFLAGS="-static" LDFLAGS="-static" -j4
           
           echo "📦 Moving to assets..."
           mkdir -p ../../app/src/main/assets
