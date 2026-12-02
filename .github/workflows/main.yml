@@ -45,6 +45,7 @@ jobs:
             git clone --depth 1 https://github.com/termux/proot.git /tmp/proot &&
             cd /tmp/proot/src &&
             sed -i 's/-m32//g' GNUmakefile &&
+            sed -i '/^all:/d' GNUmakefile &&
             make CC=aarch64-linux-gnu-gcc CFLAGS='-static' LDFLAGS='-static -L/usr/lib/aarch64-linux-gnu -ltalloc' -j4 proot &&
             mkdir -p /app/app/src/main/assets &&
             cp proot /app/app/src/main/assets/proot.bin &&
