@@ -12,8 +12,7 @@ if [ ! -f "$ASSETS/xterm/xterm.js" ]; then
   curl -sL "https://cdn.jsdelivr.net/npm/xterm-addon-fit@0.8.0/lib/xterm-addon-fit.js" -o "$ASSETS/xterm/addon-fit.js"
 fi
 
-# ---------- 2. PROOT DI-COMPILE DI build.yml (LEWATI INI) ----------
-# (Bagian proot dihapus dari sini)
+# PROOT DIBUAT OLEH build.yml, TIDAK PERLU DOWNLOAD
 
 # ---------- 3. UBUNTU ROOTFS (arm64) ----------
 if [ ! -f "$ASSETS/rootfs/rootfs-arm64.ubx" ]; then
