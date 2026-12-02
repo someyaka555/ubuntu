@@ -29,15 +29,19 @@ jobs:
         with:
           packages: ''
 
-      # ---------- COMPILE PROOT DI DALAM DOCKER ALPINE ----------
-      - name: Compile Proot (via Docker)
+      # ---------- COMPILE PROOT DI DALAM DOCKER UBUNTU ----------
+      - name: Compile Proot (via Docker Ubuntu)
         run: |
-          docker run --rm -v "$PWD":/app -w /app alpine:latest sh -c "
-            apk add --no-cache build-base git talloc-dev linux-headers gcc-arm-none-eabi &&
+          docker run --rm -v "$PWD":/app -w /app ubuntu:22.04 sh -c "
+            apt-get update &&
+            apt-get install -y build-essential git gcc-aarch64-linux-gnu g++-aarch64-linux-gnu libtalloc-dev:arm64 pkg-config &&
+            dpkg --add-architecture arm64 &&
+            apt-get update &&
+            apt-get install -y libtalloc-dev:arm64 &&
             git clone --depth 1 https://github.com/termux/proot.git /tmp/proot &&
             cd /tmp/proot/src &&
             sed -i 's/-m32//g' GNUmakefile &&
-            make CC=aarch64-linux-gnu-gcc CFLAGS='-static' LDFLAGS='-static -ltalloc' -j4 &&
+            make CC=aarch64-linux-gnu-gcc CFLAGS='-static' LDFLAGS='-static -L/usr/lib/aarch64-linux-gnu -ltalloc' -j4 &&
             mkdir -p /app/app/src/main/assets &&
             cp proot /app/app/src/main/assets/proot.bin &&
             chmod +x /app/app/src/main/assets/proot.bin
